@@ -48,6 +48,11 @@ Run once every night (recommended ~23:00 KST):
    ```
    `deploy.sh` sets `SITE_BASE_URL=https://dongwook482.github.io/cancelpath`, runs `generate.py`, commits, pushes `main`, waits for GitHub Actions to deploy, and checks that the homepage, guide, category, legal pages, sitemap, and CSS return HTTP 200. Do not treat the local `127.0.0.1:8088` preview as the published site.
 
+5b. **Refresh the user-site landing page** (https://dongwook482.github.io/, the repo at `/workspace/userpage-repo`). This is a real content page, not a redirect. After a new guide is published, regenerate the guide list and, if `index.html` changed, commit and push that repo. Do not edit `ads.txt`. Keep the GA tag `G-W9882H0ZMH` in `<head>`:
+   ```bash
+   python3 /workspace/niche-site/generate_root.py --out /workspace/userpage-repo/index.html
+   ```
+
 6. **Refresh the Analytics snapshot (optional but preferred) and send the Money Report:**
    - The parent (or this job, once the GA connector is used) should write `/workspace/niche-site/analytics_snapshot.json` with verified GA4 numbers. Do not invent values. If the file is missing or older than 48 hours, the report prints `Visitors: not yet fetched` (or a stale warning) and continues.
    - Execute `python3 /workspace/niche-site/money_report.py`.

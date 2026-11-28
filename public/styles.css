@@ -175,6 +175,8 @@ main { padding: 32px 0 64px; }
 .badge-cat-ai-saas { background: #fae8ff; color: #a21caf; }
 .badge-cat-news-magazines, .badge-cat-media-news { background: #fff7ed; color: #c2410c; }
 .badge-cat-streaming-apps { background: #dbeafe; color: #1d4ed8; }
+.badge-cat-internet-telecom { background: #e0f2fe; color: #075985; }
+.badge-cat-creator-platforms { background: #fce7f3; color: #9d174d; }
 .badge-cat-consumer-rights { background: #dcfce7; color: #15803d; }
 .muted { color: var(--muted); font-size: 0.94rem; }
 .crumb { margin-bottom: 14px; }

@@ -29,6 +29,8 @@ PLANNED_CATEGORIES = [
     ("news-magazines", "News & Magazines", "Print/digital login loops and publisher billing desks."),
     ("media-news", "Media & Newsletters", "Print/digital login loops and phone-only retention desks."),
     ("streaming-apps", "Streaming & App Billing", "Apple App Store, Google Play, and direct-card mismatches."),
+    ("internet-telecom", "Internet & Telecom", "Web-only cancel paths, app pause/standby options, and billing cutoffs."),
+    ("creator-platforms", "Creator Platforms", "Per-creator memberships, app-store billing, and leftover payment methods."),
     ("consumer-rights", "Consumer Rights", "Checklists and explainers for auto-renewals, billing-channel traps, and cancellation rights."),
 ]
 
@@ -86,6 +88,27 @@ def category_chip(slug: str, label: str, href_path: str | None = None) -> str:
     if href_path:
         return f'<a class="{cls}" href="{href(href_path)}">{safe_label}</a>'
     return f'<span class="{cls}">{safe_label}</span>'
+
+
+def published_categories(by_cat: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str, str]]:
+    """Categories that currently have at least one published guide, planned order first."""
+    meta = {slug: (name, desc) for slug, name, desc in PLANNED_CATEGORIES}
+    out: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    for slug, name, desc in PLANNED_CATEGORIES:
+        if by_cat.get(slug):
+            out.append((slug, name, desc))
+            seen.add(slug)
+    extras: list[tuple[str, str, str]] = []
+    for slug, entries in by_cat.items():
+        if slug not in seen and entries:
+            name, desc = meta.get(
+                slug,
+                (slug.replace("-", " ").title(), "Cancellation guides in this category."),
+            )
+            extras.append((slug, name, desc))
+    extras.sort(key=lambda item: item[1].lower())
+    return out + extras
 
 
 def parse_entry(path: Path) -> dict[str, Any]:
@@ -489,6 +512,8 @@ main { padding: 32px 0 64px; }
 .badge-cat-ai-saas { background: #fae8ff; color: #a21caf; }
 .badge-cat-news-magazines, .badge-cat-media-news { background: #fff7ed; color: #c2410c; }
 .badge-cat-streaming-apps { background: #dbeafe; color: #1d4ed8; }
+.badge-cat-internet-telecom { background: #e0f2fe; color: #075985; }
+.badge-cat-creator-platforms { background: #fce7f3; color: #9d174d; }
 .badge-cat-consumer-rights { background: #dcfce7; color: #15803d; }
 .muted { color: var(--muted); font-size: 0.94rem; }
 .crumb { margin-bottom: 14px; }
@@ -759,21 +784,22 @@ def build() -> None:
         sitemap_urls.append((f"{BASE_URL}/guides/{e['slug']}.html", e.get("updated_at", today)))
 
     cat_meta_map = {slug: (name, desc) for slug, name, desc in PLANNED_CATEGORIES}
+    published_cats = published_categories(by_cat)
+    published_slugs = {slug for slug, _, _ in published_cats}
+
     for slug, cat_entries in by_cat.items():
+        if not cat_entries:
+            continue
         name, desc = cat_meta_map.get(slug, (slug.replace("-", " ").title(), "Cancellation guides in this category."))
-        if cat_entries:
-            cards = "".join(
-                f"""<div class="card guide-card">
+        cards = "".join(
+            f"""<div class="card guide-card">
                   {category_chip(e['category_slug'], e['category'], 'categories/' + e['category_slug'] + '.html')}
                   <span class="badge">{html.escape(page_type_label(e))}</span>
                   <h3><a href="{href('guides/' + e['slug'] + '.html')}">{html.escape(e['title'])}</a></h3>
                   <p class="muted">{html.escape(e['summary'])}</p>
                 </div>"""
-                for e in cat_entries
-            )
-        else:
-            cards = '<div class="card"><p class="muted">No guides published in this category yet. Nightly publishing adds one verified guide per day.</p></div>'
-
+            for e in cat_entries
+        )
         cat_body = f"""
         <p class="crumb muted"><a href="{href('index.html')}">Directory</a> / <a href="{href('categories/index.html')}">Categories</a> / {html.escape(name)}</p>
         <div class="hero">
@@ -788,13 +814,21 @@ def build() -> None:
         )
         sitemap_urls.append((f"{BASE_URL}/categories/{slug}.html", today))
 
+    cat_dir = PUBLIC_DIR / "categories"
+    if cat_dir.exists():
+        for path in cat_dir.glob("*.html"):
+            if path.name == "index.html":
+                continue
+            if path.stem not in published_slugs:
+                path.unlink()
+
     cat_cards = "".join(
         f"""<div class="card">
           <span class="badge">{len(by_cat.get(slug, []))} guide(s)</span>
           <h3><a href="{href('categories/' + slug + '.html')}">{html.escape(name)}</a></h3>
           <p class="muted">{html.escape(desc)}</p>
         </div>"""
-        for slug, name, desc in PLANNED_CATEGORIES
+        for slug, name, desc in published_cats
     )
     cats_index_body = f"""
     <div class="hero">
@@ -821,7 +855,7 @@ def build() -> None:
     )
     cat_pills = "".join(
         category_chip(slug, f"{name} ({len(by_cat.get(slug, []))})", f"categories/{slug}.html")
-        for slug, name, _ in PLANNED_CATEGORIES
+        for slug, name, _ in published_cats
     )
     index_body = f"""
     <section class="hero hero-home">
