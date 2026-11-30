@@ -31,6 +31,7 @@ PLANNED_CATEGORIES = [
     ("streaming-apps", "Streaming & App Billing", "Apple App Store, Google Play, and direct-card mismatches."),
     ("internet-telecom", "Internet & Telecom", "Web-only cancel paths, app pause/standby options, and billing cutoffs."),
     ("creator-platforms", "Creator Platforms", "Per-creator memberships, app-store billing, and leftover payment methods."),
+    ("printers-hardware", "Printers & Hardware", "Ink subscriptions, remotely disabled cartridges, and device lock-ins."),
     ("consumer-rights", "Consumer Rights", "Checklists and explainers for auto-renewals, billing-channel traps, and cancellation rights."),
 ]
 
