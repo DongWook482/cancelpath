@@ -1,5 +1,10 @@
 {
   "base_url": "https://dongwook482.github.io/cancelpath",
+  "root_url": "https://dongwook482.github.io",
   "ads_enabled": false,
-  "ga_measurement_id": "G-W9882H0ZMH"
+  "adsense_client": "ca-pub-5004477672230164",
+  "ga_measurement_id": "G-W9882H0ZMH",
+  "contact_email": "",
+  "operator_name": "",
+  "github_repo": "DongWook482/cancelpath"
 }

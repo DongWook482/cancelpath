@@ -85,7 +85,7 @@ fi
 
 echo "==> Verifying public URLs"
 fail=0
-for path in "/" "/index.html" "/styles.css" "/guides/planet-fitness-cancel-membership.html" "/categories/gyms-fitness.html" "/about.html" "/contact.html" "/privacy.html" "/sitemap.xml"; do
+for path in "/" "/index.html" "/styles.css" "/guides/planet-fitness-cancel-membership.html" "/categories/gyms-fitness.html" "/about.html" "/methodology.html" "/contact.html" "/privacy.html" "/terms.html" "/categories/" "/site.js" "/favicon.svg" "/sitemap.xml"; do
   url="${SITE_BASE_URL}${path}"
   # strip double slash except after https:
   code=$(curl -sS -o /tmp/cancelpath-verify.body -w "%{http_code}" -A "CancelPath-deploy/1.0" "$url" || true)
